@@ -243,14 +243,32 @@ public class SimpleGUI extends JFrame {
                     TROY.assembleDeck();
                 }
                 start.setText("Restart Game");
-                attack.setEnabled(true);
-                swap.setEnabled(true);
+                start.setEnabled(false);
+                attack.setEnabled(false);
+                swap.setEnabled(false);
                 setFormLocked(true);
-                console.setText("Welcome " + p1.getName() + " and " + p2.getName() + "!\n\n");
-                console.append(TROY.dealCard("no"));
-                updateTurnLabel();
-                updateTokenLabels();
-                scrollToBottom();
+                turnCounterLabel.setText("Turn: 0");
+                turnLabel.setText("Player: —");
+                console.setText("Welcome " + p1.getName() + " and " + p2.getName() + "!\n\nDealing cards...\n\n");
+
+                String[] dealSteps = TROY.dealCard("no").split("\n\n");
+                final int[] step = {0};
+                new Timer(300, dealEvent -> {
+                    if (step[0] < dealSteps.length && !dealSteps[step[0]].isBlank()) {
+                        console.append(dealSteps[step[0]].trim() + "\n\n");
+                        turnCounterLabel.setText("Turn: " + (step[0] + 1));
+                        scrollToBottom();
+                        step[0]++;
+                    } else {
+                        ((Timer) dealEvent.getSource()).stop();
+                        start.setEnabled(true);
+                        attack.setEnabled(true);
+                        swap.setEnabled(true);
+                        updateTurnLabel();
+                        updateTokenLabels();
+                        scrollToBottom();
+                    }
+                }).start();
             } else if (o == attack) {
                 if (TROY == null) return;
                 console.append("\n" + TROY.play("ATTACK"));
