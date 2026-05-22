@@ -26,6 +26,7 @@ public class SimpleGUI extends JFrame {
     private final JLabel player2Label;
     private final JTextField player1Field;
     private final JTextField player2Field;
+    private final JLabel turnCounterLabel;
     private final JLabel turnLabel;
     private final JLabel tokens1Label;
     private final JLabel tokens2Label;
@@ -88,7 +89,10 @@ public class SimpleGUI extends JFrame {
         player2Label = new JLabel("Player 2:");
         player2Field = new JTextField(15);
 
-        turnLabel = new JLabel("Turn: —", SwingConstants.CENTER);
+        turnCounterLabel = new JLabel("Turn: —", SwingConstants.CENTER);
+        turnCounterLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
+
+        turnLabel = new JLabel("Player: —", SwingConstants.CENTER);
         turnLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
 
         tokens1Label = new JLabel("Player 1:  ○ ○ ○", SwingConstants.CENTER);
@@ -137,8 +141,9 @@ public class SimpleGUI extends JFrame {
         start.setPreferredSize(new Dimension(200, 36));
         startPanel.add(start);
 
-        JPanel turnPanel = new JPanel();
+        JPanel turnPanel = new JPanel(new GridLayout(1, 2, 12, 0));
         turnPanel.setBorder(new EmptyBorder(6, 20, 2, 20));
+        turnPanel.add(turnCounterLabel);
         turnPanel.add(turnLabel);
 
         JPanel tokensPanel = new JPanel(new GridLayout(1, 2, 12, 0));
@@ -185,7 +190,8 @@ public class SimpleGUI extends JFrame {
         String name = (TROY.turnCounter % 2 != 0)
             ? TROY.player1.getName()
             : TROY.player2.getName();
-        turnLabel.setText("Turn: " + name);
+        turnLabel.setText("Player: " + name);
+        turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 10));
     }
 
     private String tokenDisplay(int count) {
@@ -252,6 +258,7 @@ public class SimpleGUI extends JFrame {
                     swap.setEnabled(false);
                     setFormLocked(false);
                     turnLabel.setText("Game Over");
+                    turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 10));
                     updateTokenLabels();
                     console.append(TROY.gameReport());
                 } else {
@@ -267,6 +274,7 @@ public class SimpleGUI extends JFrame {
                     swap.setEnabled(false);
                     setFormLocked(false);
                     turnLabel.setText("Game Over");
+                    turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 10));
                     updateTokenLabels();
                     console.append(TROY.gameReport());
                 } else {
