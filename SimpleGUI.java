@@ -7,10 +7,12 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 
 public class SimpleGUI extends JFrame {
@@ -27,6 +29,10 @@ public class SimpleGUI extends JFrame {
     private final JLabel turnLabel;
     private final JLabel tokens1Label;
     private final JLabel tokens2Label;
+    private String customDeckPath = null;
+    private final JButton importDeck;
+    private final JButton clearDeck;
+    private final JLabel deckStatusLabel;
     private final JButton start;
     private final JButton attack;
     private final JButton swap;
@@ -75,6 +81,7 @@ public class SimpleGUI extends JFrame {
         console.setLineWrap(true);
         console.setWrapStyleWord(true);
         console.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        console.setMargin(new Insets(6, 8, 6, 8));
 
         player1Label = new JLabel("Player 1:");
         player1Field = new JTextField(15);
@@ -87,14 +94,23 @@ public class SimpleGUI extends JFrame {
         tokens1Label = new JLabel("Player 1:  ○ ○ ○", SwingConstants.CENTER);
         tokens2Label = new JLabel("Player 2:  ○ ○ ○", SwingConstants.CENTER);
 
+        importDeck = new JButton("Import Deck");
+        clearDeck = new JButton("Clear Deck");
+        clearDeck.setEnabled(false);
+        deckStatusLabel = new JLabel("<html><i>Default deck — click Import to use a custom deck</i></html>", SwingConstants.CENTER);
+
         start = new JButton("Start Game");
         attack = new JButton("Attack");
         swap = new JButton("Swap");
         howToPlay = new JButton("How to Play");
+
+        attack.setEnabled(false);
+        swap.setEnabled(false);
     }
 
     public void setUPGUI() {
         frame.setSize(width, height);
+        frame.setMinimumSize(new Dimension(450, 550));
         frame.setTitle("The Realms of Yggdrasil");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -109,6 +125,12 @@ public class SimpleGUI extends JFrame {
         formPanel.add(player1Field);
         formPanel.add(player2Label);
         formPanel.add(player2Field);
+
+        JPanel deckPanel = new JPanel(new GridLayout(1, 3, 8, 0));
+        deckPanel.setBorder(new EmptyBorder(2, 20, 2, 20));
+        deckPanel.add(importDeck);
+        deckPanel.add(clearDeck);
+        deckPanel.add(deckStatusLabel);
 
         JPanel startPanel = new JPanel();
         startPanel.setBorder(new EmptyBorder(6, 20, 6, 20));
@@ -133,6 +155,7 @@ public class SimpleGUI extends JFrame {
         controlsPanel.setLayout(new BoxLayout(controlsPanel, BoxLayout.PAGE_AXIS));
         controlsPanel.add(titlePanel);
         controlsPanel.add(formPanel);
+        controlsPanel.add(deckPanel);
         controlsPanel.add(startPanel);
         controlsPanel.add(new JSeparator());
         controlsPanel.add(turnPanel);
@@ -144,6 +167,17 @@ public class SimpleGUI extends JFrame {
         frame.getContentPane().add(new JScrollPane(console), BorderLayout.CENTER);
 
         frame.setVisible(true);
+    }
+
+    private void scrollToBottom() {
+        console.setCaretPosition(console.getDocument().getLength());
+    }
+
+    private void setFormLocked(boolean locked) {
+        player1Field.setEnabled(!locked);
+        player2Field.setEnabled(!locked);
+        importDeck.setEnabled(!locked);
+        clearDeck.setEnabled(!locked && customDeckPath != null);
     }
 
     private void updateTurnLabel() {
@@ -169,7 +203,19 @@ public class SimpleGUI extends JFrame {
     public void setUpButtonListeners() {
         ActionListener buttonListener = (ActionEvent ae) -> {
             Object o = ae.getSource();
-            if (o == howToPlay) {
+            if (o == importDeck) {
+                JFileChooser chooser = new JFileChooser(System.getProperty("user.dir"));
+                chooser.setFileFilter(new FileNameExtensionFilter("Text files (*.txt)", "txt"));
+                if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+                    customDeckPath = chooser.getSelectedFile().getAbsolutePath();
+                    deckStatusLabel.setText("<html>Custom deck: <b>" + chooser.getSelectedFile().getName() + "</b></html>");
+                    clearDeck.setEnabled(true);
+                }
+            } else if (o == clearDeck) {
+                customDeckPath = null;
+                deckStatusLabel.setText("<html><i>Default deck — click Import to use a custom deck</i></html>");
+                clearDeck.setEnabled(false);
+            } else if (o == howToPlay) {
                 JOptionPane.showMessageDialog(frame, new JLabel(HOW_TO_PLAY_HTML),
                     "How to Play", JOptionPane.INFORMATION_MESSAGE);
             } else if (o == start) {
@@ -180,19 +226,31 @@ public class SimpleGUI extends JFrame {
                 Player p1 = new Player(p1Name);
                 Player p2 = new Player(p2Name);
                 TROY = new GameMaster(p1, p2);
-                TROY.assembleDeck();
+                if (customDeckPath != null) {
+                    if (TROY.assembleCustomDeck(customDeckPath).equals("notWork")) {
+                        console.setText("Could not load deck file. Using default deck.\n\n");
+                        customDeckPath = null;
+                        deckStatusLabel.setText("<html><i>Default deck — click Import to use a custom deck</i></html>");
+                        TROY.assembleDeck();
+                    }
+                } else {
+                    TROY.assembleDeck();
+                }
                 attack.setEnabled(true);
                 swap.setEnabled(true);
+                setFormLocked(true);
                 console.setText("Welcome " + p1.getName() + " and " + p2.getName() + "!\n\n");
                 console.append(TROY.dealCard("no"));
                 updateTurnLabel();
                 updateTokenLabels();
+                scrollToBottom();
             } else if (o == attack) {
                 if (TROY == null) return;
                 console.append("\n" + TROY.play("ATTACK"));
                 if (TROY.hasWinner()) {
                     attack.setEnabled(false);
                     swap.setEnabled(false);
+                    setFormLocked(false);
                     turnLabel.setText("Game Over");
                     updateTokenLabels();
                     console.append(TROY.gameReport());
@@ -200,12 +258,14 @@ public class SimpleGUI extends JFrame {
                     updateTurnLabel();
                     updateTokenLabels();
                 }
+                scrollToBottom();
             } else if (o == swap) {
                 if (TROY == null) return;
                 console.append("\n" + TROY.play("SWAP"));
                 if (TROY.hasWinner()) {
                     attack.setEnabled(false);
                     swap.setEnabled(false);
+                    setFormLocked(false);
                     turnLabel.setText("Game Over");
                     updateTokenLabels();
                     console.append(TROY.gameReport());
@@ -213,9 +273,12 @@ public class SimpleGUI extends JFrame {
                     updateTurnLabel();
                     updateTokenLabels();
                 }
+                scrollToBottom();
             }
         };
 
+        importDeck.addActionListener(buttonListener);
+        clearDeck.addActionListener(buttonListener);
         howToPlay.addActionListener(buttonListener);
         start.addActionListener(buttonListener);
         attack.addActionListener(buttonListener);
