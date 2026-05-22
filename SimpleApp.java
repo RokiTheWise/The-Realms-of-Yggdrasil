@@ -5,7 +5,7 @@ The SimpleApp class intializes the GUI
 */
 public class SimpleApp {
     public static void main(String[] args){
-        SimpleGUI guis = new SimpleGUI(300, 600);
+        SimpleGUI guis = new SimpleGUI(550, 700);
         guis.setUPGUI();
         guis.setUpButtonListeners();
     }
