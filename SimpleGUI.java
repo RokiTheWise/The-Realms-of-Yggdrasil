@@ -25,6 +25,8 @@ public class SimpleGUI extends JFrame {
     private final JTextField player1Field;
     private final JTextField player2Field;
     private final JLabel turnLabel;
+    private final JLabel tokens1Label;
+    private final JLabel tokens2Label;
     private final JButton start;
     private final JButton attack;
     private final JButton swap;
@@ -82,6 +84,9 @@ public class SimpleGUI extends JFrame {
         turnLabel = new JLabel("Turn: —", SwingConstants.CENTER);
         turnLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
 
+        tokens1Label = new JLabel("Player 1:  ○ ○ ○", SwingConstants.CENTER);
+        tokens2Label = new JLabel("Player 2:  ○ ○ ○", SwingConstants.CENTER);
+
         start = new JButton("Start Game");
         attack = new JButton("Attack");
         swap = new JButton("Swap");
@@ -114,6 +119,11 @@ public class SimpleGUI extends JFrame {
         turnPanel.setBorder(new EmptyBorder(6, 20, 2, 20));
         turnPanel.add(turnLabel);
 
+        JPanel tokensPanel = new JPanel(new GridLayout(1, 2, 12, 0));
+        tokensPanel.setBorder(new EmptyBorder(2, 20, 4, 20));
+        tokensPanel.add(tokens1Label);
+        tokensPanel.add(tokens2Label);
+
         JPanel actionPanel = new JPanel(new GridLayout(1, 2, 12, 0));
         actionPanel.setBorder(new EmptyBorder(4, 20, 12, 20));
         actionPanel.add(attack);
@@ -126,6 +136,7 @@ public class SimpleGUI extends JFrame {
         controlsPanel.add(startPanel);
         controlsPanel.add(new JSeparator());
         controlsPanel.add(turnPanel);
+        controlsPanel.add(tokensPanel);
         controlsPanel.add(actionPanel);
 
         frame.getContentPane().setLayout(new BorderLayout());
@@ -141,6 +152,18 @@ public class SimpleGUI extends JFrame {
             ? TROY.player1.getName()
             : TROY.player2.getName();
         turnLabel.setText("Turn: " + name);
+    }
+
+    private String tokenDisplay(int count) {
+        return (count >= 1 ? "●" : "○") + " " +
+               (count >= 2 ? "●" : "○") + " " +
+               (count >= 3 ? "●" : "○");
+    }
+
+    private void updateTokenLabels() {
+        if (TROY == null) return;
+        tokens1Label.setText(TROY.player1.getName() + "  " + tokenDisplay(TROY.player1.getTokens()));
+        tokens2Label.setText(TROY.player2.getName() + "  " + tokenDisplay(TROY.player2.getTokens()));
     }
 
     public void setUpButtonListeners() {
@@ -163,6 +186,7 @@ public class SimpleGUI extends JFrame {
                 console.setText("Welcome " + p1.getName() + " and " + p2.getName() + "!\n\n");
                 console.append(TROY.dealCard("no"));
                 updateTurnLabel();
+                updateTokenLabels();
             } else if (o == attack) {
                 if (TROY == null) return;
                 console.append("\n" + TROY.play("ATTACK"));
@@ -170,9 +194,11 @@ public class SimpleGUI extends JFrame {
                     attack.setEnabled(false);
                     swap.setEnabled(false);
                     turnLabel.setText("Game Over");
+                    updateTokenLabels();
                     console.append(TROY.gameReport());
                 } else {
                     updateTurnLabel();
+                    updateTokenLabels();
                 }
             } else if (o == swap) {
                 if (TROY == null) return;
@@ -181,9 +207,11 @@ public class SimpleGUI extends JFrame {
                     attack.setEnabled(false);
                     swap.setEnabled(false);
                     turnLabel.setText("Game Over");
+                    updateTokenLabels();
                     console.append(TROY.gameReport());
                 } else {
                     updateTurnLabel();
+                    updateTokenLabels();
                 }
             }
         };
