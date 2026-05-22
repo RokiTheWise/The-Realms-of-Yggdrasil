@@ -191,7 +191,7 @@ public class SimpleGUI extends JFrame {
             ? TROY.player1.getName()
             : TROY.player2.getName();
         turnLabel.setText("Player: " + name);
-        turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 10));
+        turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 1));
     }
 
     private String tokenDisplay(int count) {
@@ -242,6 +242,7 @@ public class SimpleGUI extends JFrame {
                 } else {
                     TROY.assembleDeck();
                 }
+                start.setText("Restart Game");
                 attack.setEnabled(true);
                 swap.setEnabled(true);
                 setFormLocked(true);
@@ -258,7 +259,8 @@ public class SimpleGUI extends JFrame {
                     swap.setEnabled(false);
                     setFormLocked(false);
                     turnLabel.setText("Game Over");
-                    turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 10));
+                    turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 1));
+                    start.setText("New Game");
                     updateTokenLabels();
                     console.append(TROY.gameReport());
                 } else {
@@ -274,7 +276,8 @@ public class SimpleGUI extends JFrame {
                     swap.setEnabled(false);
                     setFormLocked(false);
                     turnLabel.setText("Game Over");
-                    turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 10));
+                    turnCounterLabel.setText("Turn: " + (TROY.turnCounter - 1));
+                    start.setText("New Game");
                     updateTokenLabels();
                     console.append(TROY.gameReport());
                 } else {
